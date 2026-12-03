@@ -4,11 +4,13 @@
 
 This repository classifies whether a tweet describes a real disaster. It is a rules-compliant pipeline for Kaggle's [Natural Language Processing with Disaster Tweets](https://www.kaggle.com/competitions/nlp-getting-started) competition.
 
-The submitted file, `best_submission.csv`, blends a BERTweet probability ensemble with a sparse TF-IDF model. That submission placed in the top 50 on the leaderboard.
+The first submitted file, `best_submission.csv`, blends a BERTweet probability ensemble with a sparse TF-IDF model. That submission placed **49th** on the public leaderboard.
+
+The pipeline was improved after that result. The later workflow is `notebooks/disaster_tweet_classifier.ipynb`. It still uses only the training labels. It adds a second BERTweet that also sees the keyword, DeBERTa-v3, Twitter-RoBERTa, and a high-confidence pseudo-label pass, then blends those models from out-of-fold scores. The full run takes about 8–12 hours.
 
 ## Approach
 
-The solution progresses through four stages, each with its own notebook and script:
+The first leaderboard run progressed through four stages:
 
 1. **Sparse baseline** – TF-IDF features with out-of-fold threshold selection.
 2. **BERTweet fine-tuning** – cross-validated transformer fine-tuning on the full training set.
@@ -34,6 +36,8 @@ Run the notebooks in order:
 3. `notebooks/04_probability_ensemble.ipynb` (needs multiple BERTweet seed artifacts)
 4. `notebooks/05_bertweet_sparse_blend.ipynb` for the final blend
 
+For a single documented version of the complete workflow, use `notebooks/disaster_tweet_classifier.ipynb`.
+
 Each notebook includes diagnostics: data quality, feature behavior, OOF probability separation, threshold search, model agreement, and blend selection.
 
 ## Repository Layout
@@ -45,6 +49,7 @@ Each notebook includes diagnostics: data quality, feature behavior, OOF probabil
 │   └── test.csv
 ├── notebooks/
 │   ├── README.md
+│   ├── disaster_tweet_classifier.ipynb
 │   ├── 01_original_stacked_baseline.ipynb
 │   ├── 02_sparse_tfidf_ensemble.ipynb
 │   ├── 03_bertweet_finetuning.ipynb
@@ -61,6 +66,7 @@ Generated files (`.venv/`, `.hf_cache/`, `artifacts/`, submission CSVs) are giti
 
 | Notebook | Purpose | Main output |
 | --- | --- | --- |
+| `notebooks/disaster_tweet_classifier.ipynb` | Complete training and blending workflow with EDA and OOF diagnostic charts | Model predictions and submission files |
 | `01_original_stacked_baseline.ipynb` | Classical text-cleaning, engineered-feature, and stacked-model baseline | `championship_submission.csv` |
 | `02_sparse_tfidf_ensemble.ipynb` | Fast sparse TF-IDF model with OOF threshold selection | `sparse_submission.csv`, `artifacts/sparse*/predictions.npz` |
 | `03_bertweet_finetuning.ipynb` | BERTweet cross-validation fine-tuning | `bertweet_submission.csv`, `artifacts/bertweet*/predictions.npz` |
@@ -68,43 +74,10 @@ Generated files (`.venv/`, `.hf_cache/`, `artifacts/`, submission CSVs) are giti
 | `05_bertweet_sparse_blend.ipynb` | OOF-selected BERTweet + sparse blend | `best_submission.csv`, `artifacts/best_metadata.json` |
 | `06_id_aware_blend_experiment.ipynb` | Experimental row-ID prior blend, research only | `id_aware_submission.csv`, `artifacts/id_aware_predictions.npz` |
 
-## Script Alternatives
+## Full Pipeline Notebook
 
-The notebooks are the preferred review format. Equivalent scripts are available for repeatable local runs.
+Open `notebooks/disaster_tweet_classifier.ipynb` and run the cells through the definitions. In the last cell, uncomment `run_all()` and run that cell. That is the improved pipeline. It downloads pretrained models and takes about 8–12 hours. The notebook leaves the call commented out so Run All does not start training by itself. When it finishes, the Kaggle file is `best_submission.csv`.
 
-**Sparse baseline**
-
-```bash
-.venv/bin/python sparse_solution.py \
-  --n-splits 3 \
-  --seed 2027 \
-  --artifact-dir artifacts/sparse_3fold \
-  --output sparse_submission_3fold.csv
-```
-
-**BERTweet fine-tuning**
-
-```bash
-.venv/bin/python bertweet_solution.py \
-  --n-splits 3 \
-  --epochs 3 \
-  --batch-size 16 \
-  --max-length 64 \
-  --seed 2027 \
-  --artifact-dir artifacts/bertweet_full \
-  --output bertweet_submission.csv
-```
-
-**Final blend**
-
-```bash
-.venv/bin/python blend_submission.py \
-  --bert-predictions artifacts/bertweet_ensemble_predictions.npz \
-  --sparse-predictions artifacts/sparse_3fold/predictions.npz \
-  --score-mode probability \
-  --output best_submission.csv \
-  --metadata artifacts/best_metadata.json
-```
 ## Result Preview
 <img width="928" height="295" alt="Screenshot 2026-08-28 at 4 06 53 PM" src="https://github.com/user-attachments/assets/8ed7365f-c0e5-4406-af2c-42c6f8010dc9" />
 

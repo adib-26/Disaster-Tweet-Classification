@@ -2,6 +2,7 @@
 __pycache__/
 *.py[cod]
 *.py
+!tests/*.py
 .ipynb_checkpoints/
 
 # Local environments and IDE state

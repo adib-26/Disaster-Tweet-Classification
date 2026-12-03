@@ -1,6 +1,6 @@
 # Disaster Tweets Notebook Guide
 
-This directory contains the primary modeling workflow for the Kaggle Natural Language Processing with Disaster Tweets competition. The notebooks are ordered as a modeling progression: baseline, sparse model, transformer model, probability ensemble, final conservative blend, and an experimental ID-aware blend.
+This directory contains the primary modeling workflow for the Kaggle Natural Language Processing with Disaster Tweets competition. The first submitted blend placed 49th. `disaster_tweet_classifier.ipynb` is the later, improved full pipeline. The numbered notebooks remain the earlier progression: baseline, sparse model, transformer model, probability ensemble, final conservative blend, and an experimental ID-aware blend.
 
 Each notebook now includes professional visual diagnostics where they are most useful. These diagnostics cover dataset quality, engineered feature behavior, OOF probability separation, threshold search, component agreement, and blend selection.
 
@@ -17,6 +17,7 @@ Each notebook now includes professional visual diagnostics where they are most u
 
 | Notebook | Role | Key outputs | Notes |
 | --- | --- | --- | --- |
+| `disaster_tweet_classifier.ipynb` | Improved full pipeline: sparse model, BERTweet, keyword BERTweet, DeBERTa-v3, Twitter-RoBERTa, and a pseudo-label pass | `best_submission.csv` | Uncomment `run_all()` to train. About 8–12 hours |
 | `01_original_stacked_baseline.ipynb` | Classical NLP baseline with engineered features and a stacking or voting ensemble | `championship_submission.csv` | Useful for comparison and feature intuition |
 | `02_sparse_tfidf_ensemble.ipynb` | Fast CPU-friendly sparse model using word and character TF-IDF | `sparse_submission.csv`, `artifacts/sparse*/predictions.npz` | Supplies sparse probabilities for blending |
 | `03_bertweet_finetuning.ipynb` | Fine-tunes `vinai/bertweet-base` with stratified folds | `bertweet_submission.csv`, `artifacts/bertweet*/predictions.npz` | GPU recommended |
