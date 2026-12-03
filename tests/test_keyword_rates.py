@@ -4,7 +4,7 @@ from pathlib import Path
 
 import numpy as np
 
-notebook_path = Path(__file__).resolve().parents[1] / "notebooks" / "disaster_tweet_classifier.ipynb"
+notebook_path = Path(__file__).resolve().parents[1] / "notebooks" / "07_disaster_tweet_classifier.ipynb"
 notebook = json.loads(notebook_path.read_text())
 namespace = {}
 exec("".join(notebook["cells"][2]["source"]), namespace)
